@@ -219,10 +219,17 @@ test('Apple client rejects malformed responses, preserves rate-limit status, and
       init?.signal?.addEventListener('abort', () => reject(new DOMException('Timed out', 'TimeoutError')), { once: true });
     }),
   });
-  await assert.rejects(
-    timeoutClient.search({ term: 'test timeout', format: 'ebook', country: 'us', limit: 2, offset: 0 }),
-    (error: unknown) => error instanceof AppleBooksError && error.code === 'timeout',
-  );
+  // AbortSignal.timeout uses an unref'ed timer; keep the standalone Node test
+  // event loop alive while the mocked fetch waits for cancellation.
+  const keepAlive = setInterval(() => {}, 50);
+  try {
+    await assert.rejects(
+      timeoutClient.search({ term: 'test timeout', format: 'ebook', country: 'us', limit: 2, offset: 0 }),
+      (error: unknown) => error instanceof AppleBooksError && error.code === 'timeout',
+    );
+  } finally {
+    clearInterval(keepAlive);
+  }
 });
 
 test('Apple client drops malformed product rows while keeping valid API results', async () => {
