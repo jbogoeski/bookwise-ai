@@ -1,0 +1,13 @@
+{
+  "name": "bookwise-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BOOKWISE AI portfolio: Apple Books integration and budget engine",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test src/apple-books.test.ts"
+  }
+}
