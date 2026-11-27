@@ -1,27 +1,50 @@
 # BOOKWISE AI
 
-An independent, conversational book discovery and reading-planning assistant built with Agentplace, GPT-6 Luna, TypeScript and the public Apple Books / iTunes Search API.
+An independent AI book discovery and reading-planning assistant, built with Agentplace, GPT-6 Luna, TypeScript and the public Apple Books / iTunes Search API.
 
-**[Try the live application](https://rrtdywcgsrgh.run.agentplace.io/)**
+**[Live application](https://rrtdywcgsrgh.run.agentplace.io/)** · **[API client](src/apple-books.ts)** · **[Regression tests](src/apple-books.test.ts)**
 
-## Features
+## What it does
 
-- Live ebook and audiobook search, cover images and exact marketplace links
-- Interactive comparisons with verified listed prices
-- Budget-constrained reading lists and item replacement
-- AI-assisted reading journeys
-- Responsive adaptive interfaces
+- Searches ebooks and audiobooks using live Apple data, covers and marketplace links.
+- Compares titles and verified listed prices.
+- Builds budget-constrained reading lists and replaces selected titles with deterministic recalculation.
+- Generates personalized reading journeys.
+- Presents results through responsive, adaptive conversational interfaces.
 
-## Engineering
+## Architecture
 
-The agent separates natural-language intent from deterministic application logic. The API integration normalizes source data, validates URLs and prices, deduplicates requests and handles timeouts and rate limits. Budget arithmetic uses integer minor units; missing prices never count as free. Product identity is the exact format and ID pair.
+```mermaid
+flowchart LR
+    A[Reader] --> B[Agentplace / Luna]
+    B --> C[Typed tool inputs]
+    C --> D[Apple Books integration]
+    D --> E[Apple Search / Lookup API]
+    D --> F[Filtering and budget engine]
+    F --> G[Adaptive results and comparison UI]
+    G --> A
+```
 
-## Verification
+The LLM interprets intent and explains recommendations; application code validates external data and performs calculations. The integration uses bounded caching, request deduplication, timeouts and retries. Missing prices remain unknown, currencies are checked, and monetary arithmetic uses integer minor units.
 
-The supplied project handoff reports 22 passing BOOKWISE server tests, 502 passing client tests, scoped type checks and a successful Agentplace build. Live comparison, budget replacement and journey workflows were exercised in Preview. Full package checks timed out; a broader server shard also reported an unrelated platform test mismatch. These are reported results, not a fresh independent test run.
+## Run the core tests
 
-## Source and scope
+Node.js 22.6+ is required. No API key or npm dependencies are needed for these tests.
 
-This is a portfolio project developed for the Agentplace Full-Stack Engineer assessment. The published agent runs on Agentplace; its underlying platform framework is not represented as independently authored or redistributable. BOOKWISE is not affiliated with Apple.
+```bash
+npm test
+```
 
-The repository is being populated with the project-specific code and documentation.
+**Standalone verification:** 13/13 regression tests passed locally against the extracted source, using Node.js 22.16.0. The tests cover normalization, untrusted URLs, unknown prices, currency handling, sorting, budget selection and replacement, price ties, rate limiting and timeouts. They use mocked responses and do not require network access.
+
+## Project scope
+
+This repository contains the BOOKWISE-specific Apple Books integration and its original regression tests, adapted only for a standalone Node test runner. The full hosted agent includes the Agentplace-managed UI, tool registration and runtime. Its platform framework is deliberately excluded from this public repository because the export does not include a framework redistribution license.
+
+The supplied assessment handoff reports 22 BOOKWISE server tests, 502 client tests, scoped type checks and a successful Agentplace build. Live comparison, budget replacement and reading journeys were exercised in Preview. Full package checks timed out, and a broader platform test reported an unrelated resolver mismatch. These platform results are reported by the project handoff, not independently rerun here.
+
+## Data boundaries
+
+Listed prices may change and are not checkout totals. BOOKWISE does not process payments or confirm purchases. The project is not affiliated with Apple.
+
+Built as a full-stack engineering portfolio and technical assessment project.
